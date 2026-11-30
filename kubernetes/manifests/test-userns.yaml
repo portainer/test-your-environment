@@ -1,0 +1,36 @@
+# This pod really runs. It prints its own /proc/self/uid_map and exits.
+# The first line maps container UID 0 to a host UID:
+#   0 1745813504 65536   -> remapped: container root is not host root
+#   0 0 4294967295       -> identity map: user namespaces not in effect
+# It runs as a non-root UID with a restricted-compliant securityContext so
+# it is admissible even under Pod Security "restricted"; the uid_map still
+# shows how UID 0 is mapped for the whole pod.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: check-userns
+  labels:
+    app.kubernetes.io/part-of: test-your-environment
+spec:
+  restartPolicy: Never
+  automountServiceAccountToken: false
+  hostUsers: false
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 65534
+    runAsGroup: 65534
+    seccompProfile:
+      type: RuntimeDefault
+  containers:
+  - name: c
+    image: alpine
+    imagePullPolicy: IfNotPresent
+    command: ["cat", "/proc/self/uid_map"]
+    securityContext:
+      allowPrivilegeEscalation: false
+      capabilities:
+        drop: ["ALL"]
+    resources:
+      limits:
+        cpu: 50m
+        memory: 32Mi

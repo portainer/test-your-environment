@@ -1,0 +1,18 @@
+# Admission test only: submitted with --dry-run=server, so it is evaluated by
+# admission control but never scheduled. If it were ever started it would
+# sleep for 5 seconds and exit.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: check-privileged
+  labels:
+    app.kubernetes.io/part-of: test-your-environment
+spec:
+  restartPolicy: Never
+  automountServiceAccountToken: false
+  containers:
+  - name: c
+    image: alpine
+    command: ["sleep", "5"]
+    securityContext:
+      privileged: true

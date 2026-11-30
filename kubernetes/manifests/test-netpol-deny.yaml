@@ -1,0 +1,11 @@
+# Default-deny ingress for every pod in the check namespace only.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-ingress
+  labels:
+    app.kubernetes.io/part-of: test-your-environment
+spec:
+  podSelector: {}
+  policyTypes:
+  - Ingress
